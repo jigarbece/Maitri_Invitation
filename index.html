@@ -244,7 +244,7 @@ const GUEST=(()=>{let name='',own='',m=location.hash.match(/^#([sbax])([sbax])\.
 if(m)try{[name,own='']=decode(m[3]).split('|').map(x=>x.trim());name=name.slice(0,80);own=own.slice(0,300)}catch(e){}
 return{name,own,m}})();
 if(GUEST.name)cover.querySelectorAll('[data-g]').forEach(e=>{e.hidden=false;if('name' in e.dataset)e.textContent=GUEST.name});
-let early=false;cover.onclick=()=>early=true;
+let early=false;cover.onclick=()=>{early=true;cover.classList.add('run')};
 if(setup()){idle();cover.classList.add('lit')}
 </script>
 <div class="bar"><button id="again" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.500-5.800M4 4v4.500h4.500"/></svg>ફરી ખોલો</button>
@@ -506,7 +506,8 @@ function fxDraw(t){fxraf=requestAnimationFrame(fxDraw);if(document.hidden||state
 async function fxInit(){if(still)return;const c=document.createElement('canvas');fxgl=c.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false});if(!fxgl)return;fxgl.enable(fxgl.BLEND);fxgl.enable(fxgl.SCISSOR_TEST);fxgl.clearColor(0,0,0,0);
   fxs=[...all('canvas.fx')].map(c=>({c,k:c.dataset.fx,light:!c.closest('.night,.red,.rani'),x:c.getContext('2d'),rv:c.dataset.r?document.querySelector(c.dataset.r):c.closest('.rv'),host:c.closest('.fxh')||c.closest('section'),t0:0}));
   const ks=[...new Set(fxs.map(f=>f.k))];
-  try{if(document.fonts)await Promise.all([document.fonts.load('600 40px Rasa','મ'),document.fonts.load('300 40px Head','મ')]).catch(()=>{});for(const k of ks){await breathe();fxProgram(k)}for(const k of ks){await breathe();fxCheck(k)}R.classList.add('fxon');await fxLayout()}catch(e){console.error(e);R.classList.remove('fxon','meas');fxs=[];return}
+  try{let fok=false;const fl=document.fonts?document.fonts.load('600 40px Rasa','મ').then(()=>{fok=true}).catch(()=>{}):Promise.resolve();await Promise.race([fl,new Promise(r=>setTimeout(r,800))]);if(!fok)fl.then(()=>fxs.length&&R.classList.contains('fxon')&&fxLayout()); // slow line: measure again when the font arrives
+  for(const k of ks){await breathe();fxProgram(k)}for(const k of ks){await breathe();fxCheck(k)}R.classList.add('fxon');await fxLayout()}catch(e){console.error(e);R.classList.remove('fxon','meas');fxs=[];return}
   c.addEventListener('webglcontextlost',()=>{cancelAnimationFrame(fxraf);R.classList.remove('fxon')});
   let q;addEventListener('resize',()=>{if(innerWidth===fxw)return;clearTimeout(q);q=setTimeout(fxLayout,250)});fxraf=requestAnimationFrame(fxDraw)}
 const fxReset=()=>fxs.forEach(f=>{f.t0=0;f.x.clearRect(0,0,f.c.width,f.c.height)});
@@ -517,7 +518,7 @@ async function open(){
     go('cy',0,1100);go('spin',.12,1100);await step(morph('ganesh',1300));if(!sk)await step(wait(500));
     if(!sk)await step(morph('names',1300));if(!sk)await step(wait(800));skip=null;
     cover.classList.add('burst');go('x',1.5,1200);await wait(1100)}
-  if(fxReady===undefined)fxReady=fxInit();await fxReady;
+  if(fxReady===undefined)fxReady=fxInit();await Promise.race([fxReady,wait(1200)]);
   main.inert=false;watch();cover.classList.add('gone');if(!still)shower(20);await wait(still?50:600);
   cover.hidden=true;R.classList.remove('shut');$('again').hidden=false;state='open'}
 async function close(){
